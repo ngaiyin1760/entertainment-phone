@@ -1,4 +1,4 @@
-const CACHE_NAME = 'entertainment-phone-gh-v1';
+const CACHE_NAME = 'entertainment-phone-gh-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -40,12 +40,16 @@ self.addEventListener('fetch', (event) => {
         }
         if (fresh.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put('./index.html', fresh.clone());
+          if (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+            await cache.put('./index.html', fresh.clone());
+          } else {
+            await cache.put(request, fresh.clone());
+          }
           return fresh;
         }
         throw new Error('HTTP ' + fresh.status);
       } catch (err) {
-        const cached = (await caches.match('./index.html')) || (await caches.match('./'));
+        const cached = (await caches.match(request, { ignoreSearch: true })) || (await caches.match('./index.html')) || (await caches.match('./'));
         return cached || Response.error();
       }
     })());
