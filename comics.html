@@ -374,6 +374,14 @@ html[data-page="radio"] .dashboard-view > :is(.hero-wrap, .section-nav, .page, .
     '搜尋故事標題': 'Search story titles',
     '線上閱讀與離線下載': 'Online reading and offline download',
     '有網絡時，按「閱讀」即可直接線上閱讀。': 'When online, tap Read to open a story directly.',
+    '有網絡時，按「閱讀」即可直接從雲端讀取插圖。': 'When online, tap Read to load the artwork directly from the cloud.',
+    '搭飛機前，在筆記本或手機按「下載離線」（或「下載全部離線」）把整本插圖存入瀏覽器；之後飛行模式沒有網絡也可閱讀。每部故事獨立儲存，可隨時移除。': 'Before a flight, tap Download offline (or Download all offline) on laptop or phone to store each whole story in this browser. It then works in airplane mode. Each story is stored separately and can be removed anytime.',
+    '下載全部離線': 'Download all offline',
+    '全部已離線': 'All saved offline',
+    '下載全部中…': 'Downloading all…',
+    '下載全部離線（需連線）': 'Download all offline (needs connection)',
+    '已下載離線：{0} / {1} 部，可在飛行模式閱讀。': '{0} of {1} stories saved — ready for airplane mode.',
+    '瀏覽器儲存：已用 {0} MB / 可用約 {1} GB': 'Browser storage: {0} MB used of ~{1} GB available',
     '搭飛機前，按「下載離線」把整本插圖存入這個瀏覽器；之後飛行模式沒有網絡也可閱讀。每部故事獨立儲存，可隨時移除。': 'Before a flight, tap Download offline to store the whole story in this browser. It then works in airplane mode. Each story is stored separately and can be removed anytime.',
     '接下來推出': 'Coming next',
     '分鏡已完成，插圖製作中。': 'Storyboard complete; artwork in production.',
@@ -752,6 +760,8 @@ a { color: var(--accent); }
 .net-pill.is-offline { color: var(--amber); }
 .net-pill.is-local { color: var(--accent-2); }
 #offline-summary { color: var(--ink-soft); }
+.storage-line { font-size: .74rem; color: var(--muted); min-height: 16px; }
+.storage-line:empty { display: none; }
 .filter-panel { display: flex; flex-direction: column; gap: 8px; }
 .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .filter-chip { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--rule); background: var(--well); color: var(--ink-soft); font-size: .82rem; font-weight: 700; cursor: pointer; font-family: var(--sans); }
@@ -850,7 +860,9 @@ a { color: var(--accent); }
       <span class="net-pill" id="net-status">…</span>
       <span id="offline-summary" aria-live="polite">…</span>
       <button type="button" class="btn btn-ghost btn-small" id="btn-refresh-status">重新檢查下載狀態</button>
+      <button type="button" class="btn btn-primary btn-small" id="btn-download-all">下載全部離線</button>
     </div>
+    <div class="storage-line"><span id="storage-usage" aria-live="polite"></span></div>
     <div class="filter-panel" role="region" aria-label="故事篩選">
       <div class="filter-row">
         <button type="button" class="filter-chip" id="comic-filter-all" aria-pressed="true">全部</button>
@@ -864,8 +876,8 @@ a { color: var(--accent); }
     <details class="help-details">
       <summary>線上閱讀與離線下載</summary>
       <div class="help-body">
-        <p>有網絡時，按「閱讀」即可直接線上閱讀。</p>
-        <p>搭飛機前，按「下載離線」把整本插圖存入這個瀏覽器；之後飛行模式沒有網絡也可閱讀。每部故事獨立儲存，可隨時移除。</p>
+        <p>有網絡時，按「閱讀」即可直接從雲端讀取插圖。</p>
+        <p>搭飛機前，在筆記本或手機按「下載離線」（或「下載全部離線」）把整本插圖存入瀏覽器；之後飛行模式沒有網絡也可閱讀。每部故事獨立儲存，可隨時移除。</p>
       </div>
     </details>
   </section>
@@ -899,6 +911,7 @@ a { color: var(--accent); }
   var STORIES = DATA.stories || [];
   var PLANNED = DATA.planned || [];
   var state = {};
+  var batchBusy = false;
   var filter = 'all';
   var query = '';
   var toastTimer = 0;
@@ -1061,7 +1074,7 @@ a { color: var(--accent); }
     }
     dl.hidden = st.downloaded || st.busy;
     rm.hidden = !st.downloaded || st.busy;
-    dl.disabled = !navigator.onLine || !isHttp() || st.busy;
+    dl.disabled = !navigator.onLine || !isHttp() || st.busy || batchBusy;
     if (st.busy) {
       dl.textContent = tr('下載中…');
     } else if (!navigator.onLine) {
@@ -1132,7 +1145,37 @@ a { color: var(--accent); }
     renderPlanned();
   }
 
+  function updateStorageInfo() {
+    var el = document.getElementById('storage-usage');
+    if (!el) return;
+    if (!isHttp() || !(navigator.storage && navigator.storage.estimate)) {
+      el.textContent = '';
+      return;
+    }
+    navigator.storage.estimate().then(function (est) {
+      if (!est || !est.quota || !est.usage) { el.textContent = ''; return; }
+      el.textContent = tr('瀏覽器儲存：已用 {0} MB / 可用約 {1} GB',
+        (est.usage / 1e6).toFixed(1), (est.quota / 1e9).toFixed(1));
+    }).catch(function () {});
+  }
+
+  function updateDownloadAllButton() {
+    var btn = document.getElementById('btn-download-all');
+    if (!btn) return;
+    if (isFile()) { btn.hidden = true; return; }
+    btn.hidden = false;
+    var done = STORIES.filter(function (s) { return ensureState(s).downloaded; }).length;
+    var allDone = done >= STORIES.length && STORIES.length > 0;
+    btn.disabled = batchBusy || allDone || !navigator.onLine || !isHttp();
+    if (batchBusy) btn.textContent = tr('下載全部中…');
+    else if (allDone) btn.textContent = tr('全部已離線');
+    else if (!navigator.onLine) btn.textContent = tr('下載全部離線（需連線）');
+    else btn.textContent = tr('下載全部離線');
+  }
+
   function updateSummary() {
+    updateDownloadAllButton();
+    updateStorageInfo();
     var el = document.getElementById('offline-summary');
     if (!el) return;
     if (isFile()) {
@@ -1219,9 +1262,10 @@ a { color: var(--accent); }
     });
   }
 
-  async function downloadStory(s) {
+  async function downloadStory(s, opts) {
+    opts = opts || {};
     var st = ensureState(s);
-    if (st.busy) return;
+    if (st.busy || (batchBusy && !opts.batch)) return;
     if (!isHttp() || !('caches' in window)) {
       toast(tr('此瀏覽器不支援離線下載（需以網頁開啟）。'));
       return;
@@ -1277,9 +1321,9 @@ a { color: var(--accent); }
       }
       await Promise.all([worker(), worker(), worker(), worker()]);
       if (failed) {
-        toast(tr('有 {0} 個檔案下載失敗，請再按「下載離線」重試。', failed));
+        if (!opts.silent) toast(tr('有 {0} 個檔案下載失敗，請再按「下載離線」重試。', failed));
       } else {
-        toast(tr('《{0}》已下載，飛行模式也可閱讀。', titleOf(s)));
+        if (!opts.silent) toast(tr('《{0}》已下載，飛行模式也可閱讀。', titleOf(s)));
       }
     } catch (e) {
       toast(e && e.message ? e.message : tr('下載失敗，請稍後再試。'));
@@ -1293,9 +1337,32 @@ a { color: var(--accent); }
     }
   }
 
+  async function downloadAllStories() {
+    if (batchBusy || !isHttp() || !('caches' in window) || !navigator.onLine) return;
+    batchBusy = true;
+    STORIES.forEach(function (s) { var c = cardOf(s.slug); if (c) updateCard(s, c); });
+    updateSummary();
+    try {
+      var pending = STORIES.filter(function (s) { return !ensureState(s).downloaded; });
+      for (var i = 0; i < pending.length; i++) {
+        await downloadStory(pending[i], { silent: true, batch: true });
+      }
+      var done = STORIES.filter(function (s) { return ensureState(s).downloaded; });
+      toast(tr('已下載離線：{0} / {1} 部，可在飛行模式閱讀。', done.length, STORIES.length));
+    } finally {
+      batchBusy = false;
+      STORIES.forEach(function (s) {
+        var c = cardOf(s.slug);
+        if (c) updateCard(s, c);
+      });
+      applyFilters();
+      updateSummary();
+    }
+  }
+
   async function removeStory(s) {
     var st = ensureState(s);
-    if (st.busy) return;
+    if (st.busy || batchBusy) return;
     try {
       if ('caches' in window) await caches.delete(s.cacheName);
     } catch (e) {}
@@ -1325,6 +1392,8 @@ a { color: var(--accent); }
     });
     var refresh = document.getElementById('btn-refresh-status');
     if (refresh) refresh.addEventListener('click', function () { refreshStates(); });
+    var dlAll = document.getElementById('btn-download-all');
+    if (dlAll) dlAll.addEventListener('click', function () { downloadAllStories(); });
     var combined = document.getElementById('link-combined');
     if (combined && DATA.combinedUrl) {
       combined.href = './' + DATA.combinedUrl;
