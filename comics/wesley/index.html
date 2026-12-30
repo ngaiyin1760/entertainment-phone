@@ -20,7 +20,7 @@ a{color:inherit;text-decoration:none}
 .hero .stats{display:inline-flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:12.5px;color:#7d684f;font-weight:700}
 .hero .stats b{color:#8a451c}
 .wrap{max-width:1080px;margin:0 auto;padding:20px 18px 40px}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:20px}
 .card{background:#fffdf7;border:2px solid #5b4636;border-radius:12px;overflow:hidden;box-shadow:4px 5px 0 rgba(90,70,50,.18);display:flex;flex-direction:column}
 .cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:#efe6d2;border-bottom:2px solid #5b4636}
 .cover img{width:100%;height:100%;object-fit:cover;object-position:center 32%;display:block}
@@ -61,11 +61,11 @@ a{color:inherit;text-decoration:none}
 <div class="hero">
   <h1>WESLEY</h1>
   <div class="zh">衛斯理 · 漫畫全集</div>
-  <p>倪匡經典《地底奇人》與下冊《衛斯理與白素》全本改編為宮崎駿／吉卜力手繪水彩風漫畫。人物參考 TVB 2003《衛斯理》演員造型，以定裝肖像鎖定每位角色的容貌與服飾，跨頁一致。</p>
+  <p>倪匡經典 Wesley 系列《地底奇人》、《衛斯理與白素》及《妖火》全本改編為宮崎駿／吉卜力手繪水彩風漫畫。人物參考 TVB 2003《衛斯理》演員造型，並以定裝肖像鎖定每位角色的容貌與服飾，跨頁一致。</p>
   <div class="stats">
-    <span>共 <b>115</b> 頁</span>
-    <span>共 <b>621</b> 個漫畫格</span>
-    <span>兩部完整故事 · 二十部</span>
+    <span>共 <b>168</b> 頁</span>
+    <span>共 <b>933</b> 個漫畫格</span>
+    <span>3 部故事 · 31 部</span>
     <span>本機 RTX 4060 · FLUX.2 Klein 4B 生成</span>
   </div>
 </div>
@@ -79,9 +79,13 @@ a{color:inherit;text-decoration:none}
       <div class="cover"><img src="./weisili-yu-baisu/pages/p01_00.webp" alt="衛斯理與白素"><span class="tag">第十一至第二十部 · 全書完</span><span class="pages">62 頁 · 337 格</span></div>
       <div class="cbody"><h2>WESLEY NOVEL 2</h2><h3>衛斯理與白素</h3><div class="sub">第十一至第二十部 · 全書完</div><div class="blurb">接續《地底奇人》結尾，衛斯理與白素、白老大、宋堅、紅紅遠赴泰肖爾島，對抗胡克黨與里加度，揭開寶藏秘密，全書完。</div><div class="actions"><a class="btn gold primary" href="./weisili-yu-baisu/index.html">開始閱讀 →</a><a class="btn secondary" href="./weisili-yu-baisu/index.html">進入本冊</a></div></div>
     </div>
+    <div class="card" data-bookid="book3" data-slug="yaohuo" data-maxpages="53">
+      <div class="cover"><img src="./yaohuo/pages/p01_00.webp" alt="妖火"><span class="tag">第一至第十一部</span><span class="pages">53 頁 · 312 格</span></div>
+      <div class="cbody"><h2>WESLEY NOVEL 3</h2><h3>妖火</h3><div class="sub">第一至第十一部</div><div class="blurb">除夕夜古董店的一隻青瓷膽瓶，牽出億萬富翁張海龍失蹤三年的兒子、地下實驗室的「妖火」與海底基地的驚天陰謀。</div><div class="actions"><a class="btn gold primary" href="./yaohuo/index.html">開始閱讀 →</a><a class="btn secondary" href="./yaohuo/index.html">進入本冊</a></div></div>
+    </div>
   </div>
   <div class="allrow">
-    <a class="btn gold" href="./reader.html">一次連續讀完兩部（合併閱讀模式）→</a>
+    <a class="btn gold" href="./reader.html">一次連續讀完所有故事（合併閱讀模式）→</a>
   </div>
   <div class="cast">
     <h3>主要登場人物</h3>
@@ -101,7 +105,7 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 <div class="foot">
-  原著：倪匡《地底奇人》第一至第十部、《衛斯理與白素》第十一至第二十部（全書完）<br>
+  原著：倪匡《地底奇人》、《衛斯理與白素》（全書完）、《妖火》<br>
   插圖：本機 ComfyUI + FLUX.2 Klein 4B（Q4_K_M）· 4 steps · 角色參考圖條件生成 · 宮崎駿水彩風格提示<br>
   中文旁白與對話框為後製排版，確保文字清晰無誤
 </div>
