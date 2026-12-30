@@ -1,5 +1,5 @@
-const CACHE_NAME = 'entertainment-phone-gh-v2';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png'];
+const CACHE_NAME = 'entertainment-phone-gh-v3';
+const SHELL = ['./', './index.html', './comics.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
