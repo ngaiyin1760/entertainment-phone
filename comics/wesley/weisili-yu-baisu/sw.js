@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wesley-weisili-yu-baisu-v1';
+const CACHE_NAME = 'wesley-weisili-yu-baisu-v2';
 const PRECACHE = ["./", "./index.html", "./chars/wesley.webp", "./chars/baishu.webp", "./chars/baiqiwei.webp", "./chars/bailaoda.webp", "./chars/honghong.webp", "./chars/songjian.webp", "./chars/chengjg.webp", "./chars/thug.webp", "./chars/womanchief.webp", "./chars/songfu.webp", "./chars/songfu_sakata.webp", "./chars/lijaduo.webp"];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

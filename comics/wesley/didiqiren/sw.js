@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wesley-didiqiren-v2';
+const CACHE_NAME = 'wesley-didiqiren-v3';
 const PRECACHE = ["./", "./index.html", "./chars/wesley.webp", "./chars/wesley_disguise.webp", "./chars/baishu.webp", "./chars/baishu_mask.webp", "./chars/baiqiwei.webp", "./chars/bailaoda.webp", "./chars/honghong.webp", "./chars/honghong_bald.webp", "./chars/laocai.webp", "./chars/guozeqing.webp", "./chars/yutingwen.webp", "./chars/huangbide.webp", "./chars/duzhong.webp", "./chars/qinzhengqi.webp", "./chars/songjian.webp", "./chars/shenbian.webp", "./chars/chengjg.webp", "./chars/tianfu.webp", "./chars/tianmu.webp", "./chars/schoolgirl.webp", "./chars/thug.webp", "./chars/womanchief.webp"];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
