@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wesley-combined-v1';
+const CACHE_NAME = 'wesley-combined-v2';
 const PRECACHE = ["./", "./index.html", "./reader.html", "../didiqiren/pages/p01_00.webp", "../weisili-yu-baisu/pages/p01_00.webp", "../yaohuo/pages/p01_00.webp", "./didiqiren/chars/wesley.webp", "./didiqiren/chars/baishu.webp", "./didiqiren/chars/bailaoda.webp", "./didiqiren/chars/baiqiwei.webp", "./didiqiren/chars/honghong.webp", "./didiqiren/chars/yutingwen.webp", "./didiqiren/chars/songjian.webp", "./didiqiren/chars/qinzhengqi.webp", "./didiqiren/chars/songfu.webp", "./didiqiren/chars/lijaduo.webp"];
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
