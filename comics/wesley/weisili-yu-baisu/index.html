@@ -344,6 +344,11 @@ button,select{font:inherit;-webkit-tap-highlight-color:transparent}
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#8a94a8;margin-right:3px;vertical-align:middle}
 .dot.on{background:#34d399}
 .subbar{padding:5px 10px 0;background:var(--paper);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.storynav{padding:6px 10px 0;display:flex;gap:6px;align-items:center;background:var(--paper)}
+.storynav .tbtn{min-height:32px;padding:0 10px;font-size:12px;font-weight:800;max-width:48%;display:inline-block;line-height:30px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.storynav .story-next{margin-left:auto}
+.end-strip .end-next{margin-top:6px}
+.end-strip .end-next .tbtn{min-height:36px;background:var(--btn-bg);color:#fff;border-color:transparent}
 .booktabs{display:flex;gap:6px}
 .btab{min-height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--rule);background:var(--well);color:var(--ink-soft);font-size:12.5px;font-weight:800;cursor:pointer;font-family:var(--sans)}
 .btab.active{background:var(--tint-accent);border-color:rgba(129,140,248,.4);color:var(--accent)}
@@ -451,7 +456,7 @@ select.tsel{flex:1;min-width:120px;background:var(--card);color:var(--ink);borde
 </head>
 <body>
 <header class="topbar">
-  <a class="tbtn" href="../../../comics.html" title="回漫畫書庫">⌂</a>
+  <a class="tbtn" href="../../../story.html" title="回漫畫書庫">⌂</a>
   <div class="top-mid">
     <b id="app-title">衛斯理：衛斯理與白素</b>
     <small id="top-status"><span class="dot" id="sw-dot"></span><span id="sw-text">Wesley · 宮崎駿水彩漫畫</span></small>
@@ -465,6 +470,7 @@ select.tsel{flex:1;min-width:120px;background:var(--card);color:var(--ink);borde
   <div class="booktabs" id="book-tabs"></div>
   <select class="tsel" id="part-jump" aria-label="跳至部數"></select>
 </div>
+<div class="storynav" aria-label="故事導覽"><a class="tbtn story-prev" id="story-prev" href="../didiqiren/index.html" title="上一部：地底奇人">← 上一部：地底奇人</a><a class="tbtn story-next" id="story-next" href="../yaohuo/index.html" title="下一部：妖火" data-label="下一部：妖火 →">下一部：妖火 →</a></div>
 
 <main class="stage" id="stage" tabindex="-1"></main>
 <div class="hint" id="hint">整頁漫畫：點任何一格放大細讀 · 按「逐格讀」可一格一格順讀 · 「離線快取」可把本冊全部圖片存入瀏覽器離線看</div>
@@ -643,7 +649,12 @@ select.tsel{flex:1;min-width:120px;background:var(--card);color:var(--ink);borde
         : (bk.id === 'book3'
           ? '《妖火》（第一至第十一部）完 · 下接《真菌之毀滅》'
           : '《地底奇人》（第一至第十部）完 · 下接《衛斯理與白素》');
-      html += '<div class="end-strip">' + endText + '</div>';
+      html += '<div class="end-strip">' + endText;
+      var nextStory = document.getElementById('story-next');
+      if (nextStory) {
+        html += '<div class="end-next"><a class="tbtn" href="' + esc(nextStory.getAttribute('href')) + '">' + esc(nextStory.getAttribute('data-label') || '下一部 →') + '</a></div>';
+      }
+      html += '</div>';
     }
     html += '<div class="credit">原著：倪匡 · 本頁插圖由本機 RTX 4060 FLUX.2 Klein 4B 生成（宮崎駿水彩風）· 中文旁白與對話排版為後製以確保文字清晰</div></div>';
     stage.innerHTML = html;
