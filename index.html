@@ -2175,7 +2175,15 @@ html[data-page="radio"] .dashboard-view > :is(.hero-wrap, .section-nav, .page, .
     var sideStory = /^(?:別傳|外傳|番外|特別篇)\s*(\d+)?/.exec(title);
     if (sideStory) return sideStory[1] ? 'Side story ' + Number(sideStory[1]) : 'Side story';
     var greeting = /^(\d{4})\s*聖誕賀圖$/.exec(title);
-    return greeting ? greeting[1] + ' Christmas illustration' : tr(title);
+    if (greeting) return greeting[1] + ' Christmas illustration';
+    var part = /^(\d+)\s*([上下])集$/.exec(title);
+    if (part) return 'Chapter ' + part[1] + (part[2] === '下' ? ' part 2' : ' part 1');
+    var special = { '迷之章：與神的對話': 'Special chapter: Dialogue with God' };
+    if (special[title]) return special[title];
+    var mapped = tr(title);
+    if (mapped !== title) return mapped;
+    if (/[\u3400-\u9fff]/.test(title)) return 'Chapter';
+    return title;
   }
 
   function buildComicCard(c, isNew){
