@@ -1,4 +1,4 @@
-const CACHE_NAME = 'entertainment-phone-gh-v7';
+const CACHE_NAME = 'entertainment-phone-gh-v8';
 const SHELL = ['./', './index.html', './story.html', './manifest.webmanifest', './icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
